@@ -13,17 +13,27 @@ test_json_precision_and_negative_expression (test_engine_cli.TestCLI.test_json_p
 test_plain_output (test_engine_cli.TestCLI.test_plain_output) ... ok
 test_arithmetic (test_engine_cli.TestRegression.test_arithmetic) ... ok
 test_invalid (test_engine_cli.TestRegression.test_invalid) ... ok
+test_angles (test_scientific.TestScientific.test_angles) ... ok
+test_cli (test_scientific.TestScientific.test_cli) ... ok
+test_errors (test_scientific.TestScientific.test_errors) ... ok
+test_format (test_scientific.TestScientific.test_format) ... ok
+test_functions (test_scientific.TestScientific.test_functions) ... ok
+test_powers (test_scientific.TestScientific.test_powers) ... ok
+test_variables_history (test_scientific.TestScientific.test_variables_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.171s
+Ran 18 tests in 0.307s
 
 OK
 ```
 
 ## 变更文件清单
 ```text
+ M delivery.md
+ M src/luxcalc/cli.py
+ M src/luxcalc/config.py
  M src/luxcalc/engine.py
- A tests/test_engine_cli.py
-?? delivery.md
+ M tests/test_engine_cli.py
+ A tests/test_scientific.py
 ?? test-report.md
 ```

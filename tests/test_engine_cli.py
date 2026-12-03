@@ -23,7 +23,7 @@ class TestRegression(unittest.TestCase):
     def test_invalid(self):
         for expression in [
             "1/0", "1/-0.0", "1+", "()", "1 2", "2(3)", "1)",
-            "2**3", "3//2", "3%2", "1<<2", "True", "None", "'1'",
+            "3//2", "3%2", "1<<2", "True", "None", "'1'",
             "[1]", "(1,2)", "1<2", "1 if True else 2", "abs(1)",
             "().__class__", "__import__('os').system('id')", "x=1", "1;2",
             "1e309", "1e308*10", "(" * 300 + "1" + ")" * 300, None, 12,
