@@ -1,13 +1,10 @@
-"""Core calculation engine (v0.1 broken legacy draft).
+"""Safe arithmetic expression parsing and calculation."""
 
-Known defects in this initial commit:
-1. Syntax error in divide validation (cannot even import/run).
-2. Naive left-to-right split ignores operator precedence and parentheses.
-3. No unary negative number support.
-4. No safe expression validation.
-"""
-
+import ast
+import math
+import operator
 from dataclasses import dataclass
+
 from .config import DEFAULT_PRECISION, format_result
 
 
@@ -22,40 +19,51 @@ class CalculationResult:
     formatted: str
 
 
+_BINARY_OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+_UNARY_OPERATORS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+
+def _calculate(node: ast.AST) -> float:
+    """Interpret only the explicitly supported arithmetic syntax."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        value = float(node.value)
+    elif isinstance(node, ast.BinOp) and type(node.op) in _BINARY_OPERATORS:
+        value = _BINARY_OPERATORS[type(node.op)](
+            _calculate(node.left), _calculate(node.right)
+        )
+    elif isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPERATORS:
+        value = _UNARY_OPERATORS[type(node.op)](_calculate(node.operand))
+    else:
+        raise CalculationError("Unsupported expression syntax")
+    if not math.isfinite(value):
+        raise CalculationError("Result is outside the finite numeric range")
+    return value
+
+
 class CalculatorEngine:
-    """Legacy prototype calculator engine (currently broken)."""
+    """Calculate arithmetic using an AST whitelist without executing code."""
 
     def __init__(self, precision: int = DEFAULT_PRECISION) -> None:
         self.precision = precision
 
     def evaluate(self, expression: str) -> CalculationResult:
-        if not expression or not expression.strip():
+        if not isinstance(expression, str) or not expression.strip():
             raise CalculationError("Expression cannot be empty")
-
-        # BUG 1: Intentional syntax error (missing closing parenthesis) so v0.1 cannot run at all.
-        tokens = expression.strip().split(
-        if len(tokens) == 1:
-            val = float(tokens[0])
-            return CalculationResult(expression=expression, value=val, formatted=format_result(val, self.precision))
-
-        # BUG 2: Completely ignores operator precedence, parentheses, unary minus, and division-by-zero checks.
-        result = float(tokens[0])
-        idx = 1
-        while idx < len(tokens) - 1:
-            op = tokens[idx]
-            rhs = float(tokens[idx + 1])
-            if op == "+":
-                result = result + rhs
-            elif op == "-":
-                result = result - rhs
-            elif op == "*":
-                result = result * rhs
-            elif op == "/":
-                result = result / rhs
-            idx += 2
+        try:
+            tree = ast.parse(expression.strip(), mode="eval")
+            value = _calculate(tree.body)
+        except ZeroDivisionError as exc:
+            raise CalculationError("Division by zero") from exc
+        except (SyntaxError, ValueError, OverflowError, RecursionError) as exc:
+            raise CalculationError("Invalid expression or numeric range") from exc
 
         return CalculationResult(
             expression=expression,
-            value=result,
-            formatted=format_result(result, self.precision),
+            value=value,
+            formatted=format_result(value, self.precision),
         )
